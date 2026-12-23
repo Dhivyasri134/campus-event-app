@@ -3,109 +3,282 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin Dashboard | CampusPulse</title>
-    <!-- Bootstrap 5 & Icons -->
+    <title>Admin Console | SDNB Vaishnav College</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
     <style>
-        body {
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            background-color: #f4f7fe;
-            color: #1e293b;
-        }
-        .admin-navbar {
-            background: #1e293b;
-        }
-        .stat-badge {
-            background: #e0e7ff;
-            color: #4338ca;
-            font-weight: 700;
-            padding: 6px 14px;
-            border-radius: 20px;
-        }
-        .table-card {
-            border: none;
-            border-radius: 20px;
-            background: #ffffff;
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
-            overflow: hidden;
-        }
-        .pass-tag {
-            font-family: monospace;
-            background: #f1f5f9;
-            border: 1px dashed #cbd5e1;
-            padding: 4px 8px;
-            border-radius: 6px;
-            font-weight: 700;
-            color: #0f172a;
+        body { background-color: #f8fafc; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        .navbar-admin { background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%); }
+        .card { border-radius: 12px; border: none; }
+        .print-only-header { display: none; }
+
+        @media print {
+            body { background-color: #ffffff !important; }
+            .no-print { display: none !important; }
+            .print-only-header {
+                display: block !important;
+                text-align: center;
+                border-bottom: 2px solid #000;
+                padding-bottom: 10px;
+                margin-bottom: 20px;
+            }
+            .print-area {
+                width: 100% !important;
+                max-width: 100% !important;
+                flex: 0 0 100% !important;
+                box-shadow: none !important;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+            table { width: 100% !important; border-collapse !important; }
+            th, td { border: 1px solid #000 !important; padding: 8px !important; color: #000 !important; }
+            .badge { border: 1px solid #000 !important; color: #000 !important; background: none !important; }
         }
     </style>
 </head>
 <body>
 
-<!-- Admin Navbar -->
-<nav class="navbar admin-navbar navbar-dark py-3 mb-4 shadow-sm">
+<nav class="navbar navbar-dark navbar-admin py-3 mb-4 shadow-sm no-print">
     <div class="container d-flex justify-content-between align-items-center">
-        <span class="navbar-brand mb-0 h1 fw-bold d-flex align-items-center gap-2">
-            <i class="bi bi-shield-check text-warning fs-4"></i> CampusPulse Admin Console
-        </span>
-        <a href="/" class="btn btn-outline-light btn-sm rounded-pill px-3">
-            <i class="bi bi-arrow-left me-1"></i> Back to Student Portal
-        </a>
+        <div>
+            <span class="navbar-brand fw-bold mb-0 h5">🛡️ SDNB Vaishnav College — Admin Console</span>
+            <span class="badge bg-success ms-2">Encrypted Session</span>
+        </div>
+        <div class="d-flex gap-2">
+            <button class="btn btn-outline-warning btn-sm fw-semibold" data-bs-toggle="modal" data-bs-target="#securityModal">
+                🔐 Security Settings
+            </button>
+            <a href="/" class="btn btn-outline-light btn-sm">Student View</a>
+            <a href="/logout" class="btn btn-danger btn-sm fw-semibold">Logout</a>
+        </div>
     </div>
 </nav>
 
 <div class="container pb-5">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <div>
-            <h4 class="fw-bold mb-1">Live Registrations & Issued E-Passes</h4>
-            <p class="text-muted small mb-0">Monitor verified student enrollments across all upcoming campus events.</p>
-        </div>
-        <span class="stat-badge fs-6">
-            <i class="bi bi-people-fill me-1"></i> {{ records|length }} Total Bookings
-        </span>
+    <div class="no-print">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for category, message in messages %}
+              <div class="alert alert-{{ category }} alert-dismissible fade show shadow-sm" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+              </div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
     </div>
 
-    <!-- Registrations Table -->
-    <div class="table-card p-4">
-        <div class="table-responsive">
-            <table class="table table-hover align-middle">
-                <thead class="table-light">
-                    <tr>
-                        <th class="py-3">#</th>
-                        <th class="py-3">Student Name</th>
-                        <th class="py-3">Roll Number</th>
-                        <th class="py-3">Department</th>
-                        <th class="py-3">Event Name</th>
-                        <th class="py-3">Generated E-Pass</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% if records %}
-                        {% for row in records %}
-                        <tr>
-                            <td>{{ loop.index }}</td>
-                            <td><strong class="text-dark">{{ row[0] }}</strong></td>
-                            <td><span class="badge bg-light text-dark border">{{ row[1] }}</span></td>
-                            <td>{{ row[2] }}</td>
-                            <td><span class="badge bg-primary-subtle text-primary fw-semibold">{{ row[4] }}</span></td>
-                            <td><span class="pass-tag"><i class="bi bi-ticket-perforated me-1 text-success"></i>{{ row[3] }}</span></td>
-                        </tr>
-                        {% endfor %}
-                    {% else %}
-                        <tr>
-                            <td colspan="6" class="text-center text-muted py-5">
-                                <i class="bi bi-inbox fs-1 d-block mb-2 text-secondary"></i>
-                                No student registrations recorded yet.
-                            </td>
-                        </tr>
-                    {% endif %}
-                </tbody>
-            </table>
+    <div class="row g-4">
+        <div class="col-lg-4 no-print">
+            <div class="card shadow-sm p-4 mb-4 bg-white">
+                <h5 class="fw-bold text-dark mb-3">📅 Publish New Event</h5>
+                <form method="POST" action="/admin">
+                    <div class="mb-2">
+                        <label class="form-label small fw-semibold">Event Title</label>
+                        <input type="text" name="title" class="form-control form-control-sm" placeholder="e.g. Science Expo 2026" required>
+                    </div>
+                    <div class="row g-2 mb-2">
+                        <div class="col-6">
+                            <label class="form-label small fw-semibold">Category</label>
+                            <select name="category" class="form-select form-select-sm">
+                                <option value="Technical">Technical</option>
+                                <option value="Cultural">Cultural</option>
+                                <option value="Workshop">Workshop</option>
+                                <option value="Sports">Sports</option>
+                                <option value="Seminar">Seminar</option>
+                            </select>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label small fw-semibold">Venue</label>
+                            <input type="text" name="venue" class="form-control form-control-sm" placeholder="Auditorium" required>
+                        </div>
+                    </div>
+                    <div class="row g-2 mb-2">
+                        <div class="col-6">
+                            <label class="form-label small fw-semibold">Event Date</label>
+                            <input type="date" name="event_date" class="form-control form-control-sm" required>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label small fw-semibold text-danger">Reg. Deadline</label>
+                            <input type="date" name="deadline" class="form-control form-control-sm" required>
+                        </div>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label small fw-semibold">Sub-Events / Games (Comma separated)</label>
+                        <input type="text" name="sub_events" class="form-control form-control-sm" placeholder="Tech Quiz, Debugging, Act Out Now" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Short Description</label>
+                        <textarea name="description" class="form-control form-control-sm" rows="2" placeholder="Event details and rules..." required></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-sm w-100 fw-semibold py-2">+ Publish Event</button>
+                </form>
+            </div>
+
+            <div class="card shadow-sm p-4 bg-white">
+                <h6 class="fw-bold text-dark mb-3">🗂️ Manage Posted Events ({{ events|length }})</h6>
+                {% for e in events %}
+                <div class="border rounded p-2 mb-2 d-flex justify-content-between align-items-center bg-light">
+                    <div class="small">
+                        <div class="fw-bold text-dark">{{ e['title'] }}</div>
+                        <div class="text-muted" style="font-size: 0.75rem;">Deadline: {{ e['deadline'] }}</div>
+                    </div>
+                    <form method="POST" action="/delete-event/{{ e['id'] }}" onsubmit="return confirm('Delete this event and its registrations?');">
+                        <button type="submit" class="btn btn-outline-danger btn-sm py-0 px-2">Delete</button>
+                    </form>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="col-lg-8 print-area">
+            <div class="card shadow-sm p-4 bg-white">
+                <div class="print-only-header">
+                    <h4 class="fw-bold mb-0">SDNB VAISHNAV COLLEGE FOR WOMEN</h4>
+                    <p class="mb-1 small">Official Event Student Registration & E-Pass Attendance List</p>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center mb-3 no-print">
+                    <div>
+                        <h5 class="fw-bold text-dark mb-0">🎓 Registered Students ({{ registrations|length }})</h5>
+                        <small class="text-muted">Verified E-Pass holders list</small>
+                    </div>
+                    <button onclick="window.print()" class="btn btn-dark btn-sm fw-semibold px-3">
+                        🖨️ Print Student List Only
+                    </button>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-hover table-bordered align-middle small mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Pass Code</th>
+                                <th>Student Name</th>
+                                <th>Roll No</th>
+                                <th>Department</th>
+                                <th>Event & Selected Game</th>
+                                <th>Registered On</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% if registrations %}
+                                {% for r in registrations %}
+                                <tr>
+                                    <td><span class="badge bg-primary fw-bold">{{ r['epass_code'] }}</span></td>
+                                    <td class="fw-semibold">{{ r['student_name'] }}</td>
+                                    <td>{{ r['roll_no'] }}</td>
+                                    <td>{{ r['department'] }}</td>
+                                    <td>
+                                        <div class="fw-bold text-dark">{{ r['event_title'] }}</div>
+                                        <span class="badge bg-info text-dark">🎮 {{ r['selected_game'] }}</span>
+                                    </td>
+                                    <td class="text-muted">{{ r['reg_time'] }}</td>
+                                </tr>
+                                {% endfor %}
+                            {% else %}
+                                <tr>
+                                    <td colspan="6" class="text-center text-muted py-4">No student registrations yet.</td>
+                                </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
         </div>
     </div>
 </div>
 
+<!-- SECURITY CREDENTIALS MODAL WITH EYE TOGGLE & NO HINTS -->
+<div class="modal fade no-print" id="securityModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-dark text-white">
+                <h5 class="modal-title fw-bold">🔐 Security Credentials Center</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <ul class="nav nav-pills nav-fill mb-3" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active btn-sm" data-bs-toggle="pill" data-bs-target="#tab-password" type="button">Change Password</button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link btn-sm" data-bs-toggle="pill" data-bs-target="#tab-pin" type="button">Change Security PIN</button>
+                    </li>
+                </ul>
+
+                <div class="tab-content">
+                    <!-- Tab 1: Change Password -->
+                    <div class="tab-pane fade show active" id="tab-password">
+                        <form method="POST" action="/change-password">
+                            <div class="mb-3">
+                                <label class="form-label small fw-semibold">Current Password</label>
+                                <div class="input-group">
+                                    <input type="password" name="current_password" id="cp1" class="form-control" placeholder="Enter current password" required>
+                                    <button class="btn btn-outline-secondary" type="button" onclick="toggleVis('cp1', this)">👁️</button>
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label small fw-semibold">Current Security PIN</label>
+                                <div class="input-group">
+                                    <input type="password" name="security_pin" id="sp1" class="form-control" placeholder="Enter secret security PIN" required>
+                                    <button class="btn btn-outline-secondary" type="button" onclick="toggleVis('sp1', this)">👁️</button>
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label small fw-semibold">New Password (Min. 6 characters)</label>
+                                <div class="input-group">
+                                    <input type="password" name="new_password" id="np1" class="form-control" placeholder="Enter new strong password" minlength="6" required>
+                                    <button class="btn btn-outline-secondary" type="button" onclick="toggleVis('np1', this)">👁️</button>
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-warning btn-sm w-100 fw-bold py-2">Update Password</button>
+                        </form>
+                    </div>
+
+                    <!-- Tab 2: Change Security PIN -->
+                    <div class="tab-pane fade" id="tab-pin">
+                        <form method="POST" action="/change-pin">
+                            <div class="mb-3">
+                                <label class="form-label small fw-semibold">Verify Admin Password</label>
+                                <div class="input-group">
+                                    <input type="password" name="current_password_pin" id="cp2" class="form-control" placeholder="Enter existing admin password" required>
+                                    <button class="btn btn-outline-secondary" type="button" onclick="toggleVis('cp2', this)">👁️</button>
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label small fw-semibold">Current Security PIN</label>
+                                <div class="input-group">
+                                    <input type="password" name="current_pin" id="sp2" class="form-control" placeholder="Enter current security PIN" required>
+                                    <button class="btn btn-outline-secondary" type="button" onclick="toggleVis('sp2', this)">👁️</button>
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label small fw-semibold">New Security PIN (Min. 4 characters)</label>
+                                <div class="input-group">
+                                    <input type="password" name="new_pin" id="np2" class="form-control" placeholder="Enter new secret PIN" minlength="4" required>
+                                    <button class="btn btn-outline-secondary" type="button" onclick="toggleVis('np2', this)">👁️</button>
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-danger btn-sm w-100 fw-bold py-2">Update Security PIN</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+function toggleVis(inputId, btn) {
+    const field = document.getElementById(inputId);
+    if (field.type === "password") {
+        field.type = "text";
+        btn.textContent = "🙈";
+    } else {
+        field.type = "password";
+        btn.textContent = "👁️";
+    }
+}
+</script>
 </body>
 </html>
